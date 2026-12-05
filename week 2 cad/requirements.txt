@@ -1,0 +1,9 @@
+cadquery
+gmsh
+scikit-fem
+pyamg
+pyvista
+numpy
+scipy
+pillow
+python-docx
