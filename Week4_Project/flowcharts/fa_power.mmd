@@ -1,0 +1,29 @@
+flowchart TD
+A([No power or will not charge]) --> B[Try known-good USB cable and 5 V charger]
+B --> C{Charging indicator or<br/>OLED on?}
+C -- Yes --> C1([Cable or charger was faulty. Replace and retest])
+C -- No --> D[Open case per SOP-2 step 1-4.<br/>Measure battery voltage at connector]
+D --> E{Battery voltage?}
+E -- Below 2.8 V or swollen --> F[Deep-discharged or damaged cell.<br/>Do not recharge. Replace battery - SOP-2]
+E -- 2.8 to 3.6 V --> G[Recharge on supervised bench supply<br/>at 50 mA to 4.2 V, watch temperature]
+E -- 3.6 V or higher --> H[Measure 3.3 V rail at ESP32 pad]
+G --> G1{Cell reaches 4.1 V or more<br/>and holds for 10 min?}
+G1 -- Yes --> H
+G1 -- No --> F
+H --> I{3.3 V present?}
+I -- No --> J[Measure rail-to-ground resistance]
+J --> K{Below 10 ohm?}
+K -- Yes --> K1[Short circuit: check for solder bridge,<br/>moisture, crushed flex. Replace main PCB if not found]
+K -- No --> K2[Regulator or charger IC fault.<br/>Replace main PCB]
+I -- Yes --> L[ESP32 not starting: try firmware recovery - SOP-6]
+L --> M{Boots after reflash?}
+M -- Yes --> M1([Fixed. Run functional test])
+M -- No --> K2
+A -- Charging fault --> N[USB connected but battery does not charge]
+N --> O[Measure VBUS at USB-C pads]
+O --> P{About 5 V?}
+P -- No --> P1[Damaged USB-C socket or cable CC lines.<br/>Resolder or replace socket]
+P -- Yes --> Q[Measure charger IC output to battery]
+Q --> R{3.0 to 4.2 V rising?}
+R -- Yes --> R1[Cell worn: capacity test, replace if below 80 percent]
+R -- No --> K2

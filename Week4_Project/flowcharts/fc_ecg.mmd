@@ -1,0 +1,24 @@
+flowchart TD
+A([ECG flat, noisy, or constant lead-off alarm]) --> B[Inspect the three electrodes: corrosion,<br/>green or white deposits, pitting, loose seat]
+B --> C{Electrode surface<br/>damaged?}
+C -- Yes --> C1[Replace electrode and seal - SOP-4] --> T
+C -- No --> D[Clean electrodes with isopropyl wipe.<br/>Test on dry and on slightly moist skin]
+D --> E{Lead-off clears?}
+E -- Yes --> E1([Skin contact issue. Advise user: clean skin,<br/>moisten slightly, press finger firmly])
+E -- No --> F[Measure electrode-pad to PCB contact resistance]
+F --> G{Below 1 ohm?}
+G -- No --> G1[Clean or replace spring contact or wire.<br/>Check for oxidation under the seal] --> T
+G -- Yes --> H[Inject 1 mV, 10 Hz test signal through<br/>a patient simulator or 1 Mohm divider]
+H --> I{Trace visible on display<br/>or serial plot?}
+I -- Yes --> I1[Front end is working.<br/>Check lead-off thresholds in firmware, update]
+I -- No --> J[Measure AD8232 OUT pin and check<br/>3.3 V, SDN pin high, reference pin]
+J --> K{Output stuck near mid-rail<br/>or rail?}
+K -- Yes --> K1[AD8232 or input protection resistors damaged.<br/>Replace main PCB]
+K -- No --> L{Mains hum 50 Hz<br/>visible?}
+L -- Yes --> L1[Check right-leg drive and ground contact,<br/>keep USB unplugged during ECG, replace cable shield]
+L -- No --> M[Check ADC channel and firmware gain,<br/>reflash - SOP-6]
+I1 --> T
+K1 --> T
+L1 --> T
+M --> T
+T([Retest with simulator at 60 and 120 bpm])

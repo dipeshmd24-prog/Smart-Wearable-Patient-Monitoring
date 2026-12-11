@@ -1,0 +1,24 @@
+flowchart TD
+S([Fault reported or found at inspection]) --> H{Battery swollen, hot, leaking<br/>or burnt smell?}
+H -- Yes --> Q[STOP. Isolate device in a fireproof container.<br/>Do not charge or open. Follow SOP-1] --> RB[Replace battery and inspect board - SOP-2]
+H -- No --> V[Visual check and read service log:<br/>case, window, electrodes, strap, screws, USB port]
+V --> P{Device powers on?<br/>OLED or LED lights up}
+P -- No --> FA[[Flowchart A: Power and charging]]
+P -- Yes --> R{What is the symptom?}
+R -- HR or SpO2 missing, noisy or biased --> FB[[Flowchart B: PPG sensor]]
+R -- ECG flat, noisy or constant lead-off --> FC[[Flowchart C: ECG channel]]
+R -- Alert silent, late or display wrong --> FD[[Flowchart D: Alerts and display]]
+R -- Freezes, reboots or no wireless link --> FE[[Flowchart E: Firmware and connectivity]]
+R -- Cracked case, broken lug or loose strap --> MR[Mechanical repair - SOP-7]
+FA --> T
+FB --> T
+FC --> T
+FD --> T
+FE --> T
+MR --> T
+RB --> T
+T[Functional and safety test - Section 6]
+T --> OK{All acceptance<br/>criteria met?}
+OK -- Yes --> RS([Record in service log, return to service])
+OK -- No, first attempt --> RD([Repeat diagnosis from the symptom check])
+OK -- No, second attempt --> ESC([Escalate to manufacturer or retire device])

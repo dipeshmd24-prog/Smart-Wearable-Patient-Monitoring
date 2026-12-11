@@ -1,0 +1,29 @@
+flowchart TD
+A([Alert silent, late, or display wrong]) --> B{Which output is affected?}
+B -- Buzzer --> C[Run buzzer test tone from service menu]
+C --> D{Sound heard?}
+D -- Yes, but quiet --> D1[Sound holes blocked: clean with soft brush.<br/>Check gasket and lid fit]
+D -- No --> E[Measure drive signal on GPIO with a<br/>meter or scope during test]
+E --> F{Signal present?}
+F -- No --> F1[Check firmware setting, mute flag, reflash - SOP-6]
+F -- Yes --> G[Check transistor and buzzer coil resistance<br/>against the datasheet value]
+G --> G1[Replace the failed part - SOP-5]
+B -- Status LED --> H[Run LED test, check polarity and series resistor,<br/>check light pipe seating]
+H --> H1[Replace LED or light pipe]
+B -- OLED display --> I[Check I2C address 0x3C and 3.3 V at display header]
+I --> J{Address responds?}
+J -- Yes --> J1[Pixels dead or cracked glass: replace display - SOP-5]
+J -- No --> J2[Reseat header, resolder pins, test I2C pull-ups.<br/>Replace display if unchanged]
+B -- Alert comes late --> K[Check firmware version and BLE queue length]
+K --> L{Version older than v1.1?}
+L -- Yes --> L1[Update firmware. Local buzzer and LED alerts<br/>must not wait for the wireless link]
+L -- No --> M[Log latency over 20 trigger events.<br/>If 99th percentile above 5 s, escalate to manufacturer]
+D1 --> T
+F1 --> T
+G1 --> T
+H1 --> T
+J1 --> T
+J2 --> T
+L1 --> T
+M --> T
+T([Retest every alert path and time it])

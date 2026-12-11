@@ -1,0 +1,27 @@
+flowchart TD
+A([Freezes, reboots, or no wireless link]) --> B[Connect USB serial and read<br/>the reset reason in the boot log]
+B --> C{Reset reason?}
+C -- Brownout --> D[Measure battery voltage under load]
+D --> E{Sags below 3.3 V<br/>when Wi-Fi or buzzer starts?}
+E -- Yes --> E1[Cell internal resistance too high.<br/>Replace battery - SOP-2]
+E -- No --> E2[Check connector, solder joints and<br/>decoupling capacitors near ESP32]
+C -- Watchdog or crash --> F[Save the log. Update to latest firmware<br/>and clear settings partition - SOP-6]
+F --> G{Repeats within 24 h<br/>of testing?}
+G -- Yes --> G1[Fault in firmware or flash. Escalate with log to developer.<br/>Replace main PCB if flash errors]
+G -- No --> G2([Resolved])
+C -- Flash or checksum error --> H[Erase flash and reflash full image - SOP-6]
+B --> I[Wireless link problem]
+I --> J[Check phone Bluetooth, remove old pairing<br/>on both sides, retry]
+J --> K{Connects?}
+K -- Yes --> K1([Stale bonding. Resolved])
+K -- No --> L[Check antenna keep-out: no metal, battery<br/>or cable over the module end]
+L --> M{Signal strength below -85 dBm<br/>at 1 m?}
+M -- Yes --> M1[Reposition parts per assembly drawing.<br/>Replace module if still weak]
+M -- No --> M2[Update firmware, check radio settings]
+E1 --> T
+E2 --> T
+G1 --> T
+H --> T
+M1 --> T
+M2 --> T
+T([Run 24 h soak test with logging])

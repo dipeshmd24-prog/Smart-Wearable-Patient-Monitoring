@@ -1,0 +1,26 @@
+flowchart TD
+A([HR or SpO2 missing, noisy or biased]) --> B[Check strap fit: snug but comfortable,<br/>sensor flat on skin, no ambient light leak]
+B --> C[Inspect optical window for scratches,<br/>fogging, residue, adhesive]
+C --> D{Window damaged<br/>or dirty?}
+D -- Dirty --> D1[Clean with 70 percent isopropyl wipe - SOP-3] --> T
+D -- Scratched or fogged --> D2[Replace window or base shell - SOP-3] --> T
+D -- Clean --> E[Enter service menu: read sensor part ID<br/>over I2C address 0x57, register 0xFF]
+E --> F{Returns 0x15?}
+F -- No reply --> G[Check 1.8 V and LED supply at sensor,<br/>sensor-board connector and solder joints]
+G --> G1{Supplies present and<br/>joints good?}
+G1 -- No --> G2[Reseat or resolder connector. Replace sensor board - SOP-5]
+G1 -- Yes --> G2
+F -- Yes --> H[Read raw red and IR counts on a finger]
+H --> I{IR DC level above<br/>firmware minimum?}
+I -- No, very low --> J[LED current too low or LED failed.<br/>Raise LED current in menu, else replace sensor board]
+I -- Yes --> K[Compare with reference pulse oximeter at rest]
+K --> L{HR within 5 bpm and<br/>SpO2 within 3 points?}
+L -- Yes --> M{Errors only during motion?}
+M -- Yes --> M1[Expected limitation. Check firmware version<br/>and motion filter, advise user on fit]
+M -- No --> T
+L -- No --> N[Run SpO2 calibration check. If bias persists,<br/>replace sensor board and recalibrate]
+J --> T
+G2 --> T
+M1 --> T
+N --> T
+T([Retest against acceptance criteria])
